@@ -12,7 +12,7 @@
     </button>
     <div class="admin-top-greeting">
       <span class="admin-date-text">{{ format_date_id(now(), 'full') }}</span>
-      <h2 class="admin-greeting-title">Selamat datang, Admin Mina Cikal</h2>
+      <h2 class="admin-greeting-title">Selamat datang, Suhadi</h2>
     </div>
   </div>
 

@@ -34,6 +34,10 @@ class CartService
             return $this->fail('Minimal pembelian ' . format_num(self::MIN_QTY) . ' ekor per item.');
         }
 
+        if ($qty % 100 !== 0) {
+            return $this->fail('Jumlah pesanan harus kelipatan 100 ekor (contoh: 500, 600, 700).');
+        }
+
         if ($qty > $stockCount) {
             return $this->fail('Jumlah melebihi stok. Stok tersedia ' . format_num($stockCount) . ' ekor.');
         }

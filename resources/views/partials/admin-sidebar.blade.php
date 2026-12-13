@@ -64,8 +64,8 @@
     <div class="admin-side-user">
       <span class="admin-user-avatar">{!! svg_icon('user') !!}</span>
       <div class="admin-user-info">
-        <strong class="admin-user-title">Pemilik Mina Cikal</strong>
-        <span class="admin-user-sub">Administrator</span>
+        <strong class="admin-user-title">Suhadi</strong>
+        <span class="admin-user-sub">Pemilik Mina Cikal</span>
       </div>
     </div>
     <form method="POST" action="{{ route('logout') }}">

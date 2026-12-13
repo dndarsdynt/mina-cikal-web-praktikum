@@ -82,7 +82,18 @@
                           <span class="ctrl-label">Jumlah:</span>
                           <div class="stepper-pill">
                             <button type="button" class="stepper-btn" data-adj="-100" data-id="{{ $product['id'] }}" aria-label="Kurangi 100 ekor">-</button>
-                            <span class="stepper-val" data-qty-val="{{ $product['id'] }}" data-raw-qty="{{ $qty }}">{{ format_num($qty) }}</span>
+                            <input
+                              type="number"
+                              inputmode="numeric"
+                              min="500"
+                              step="100"
+                              class="stepper-input stepper-input--sm"
+                              data-qty-val="{{ $product['id'] }}"
+                              data-raw-qty="{{ $qty }}"
+                              data-stock-count="{{ $product['stockCount'] }}"
+                              value="{{ $qty }}"
+                              aria-label="Jumlah pembelian {{ $jenisLabel }}"
+                            />
                             <button type="button" class="stepper-btn" data-adj="100" data-id="{{ $product['id'] }}" aria-label="Tambah 100 ekor">+</button>
                           </div>
                         </div>
@@ -97,7 +108,7 @@
                     </div>
                   </div>
                   <div class="cart-item-notice">
-                    <span>Minimal pemesanan: <strong>500 ekor</strong> per variasi bak lele.</span>
+                    <span>Minimal pemesanan: <strong>500 ekor</strong> per variasi bak lele (kelipatan <strong>100 ekor</strong>, dapat diketik langsung).</span>
                   </div>
                 </article>
               @endif

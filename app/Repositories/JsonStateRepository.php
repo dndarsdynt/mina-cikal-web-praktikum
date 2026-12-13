@@ -32,16 +32,16 @@ class JsonStateRepository
             ],
             'promo' => [
                 'active' => false,
-                'badge' => 'INFO',
-                'text' => '',
-                'linkText' => 'Lihat',
-                'linkUrl' => '/katalog',
+                'badge' => 'INFO PENGANTARAN',
+                'text' => 'Pilihan pengantaran langsung wilayah Kabupaten Kuningan dan Kabupaten Cirebon tersedia setiap hari!',
+                'linkText' => 'Pelajari',
+                'linkUrl' => '#area-layanan',
             ],
             'consultation' => [
-                'kicker' => 'Konsultasi Budidaya',
-                'title' => 'Bingung menentukan jenis bibit & ukuran kolam?',
-                'subtitle' => 'Tanyakan langsung pada tim budidaya Mina Cikal melalui WhatsApp.',
-                'buttonText' => 'Hubungi Kami via WhatsApp',
+                'kicker' => 'Butuh Bantuan?',
+                'title' => 'Konsultasikan kebutuhan kolam atau ukuran bibit dengan pengelola Mina Cikal.',
+                'subtitle' => 'Tanyakan ketersediaan stok bak, kesiapan kolam terpal atau tanah, hingga jadwal pengantaran langsung melalui chat WhatsApp.',
+                'buttonText' => 'Chat WhatsApp Admin',
             ],
         ];
     }
@@ -67,6 +67,7 @@ class JsonStateRepository
     {
         return [
             'name' => 'Mina Cikal',
+            'ownerName' => 'Suhadi',
             'address' => '',
             'latitude' => null,
             'longitude' => null,
@@ -77,7 +78,7 @@ class JsonStateRepository
             'regencyDeliveryFees' => self::defaultDeliveryFees(),
             'bankName' => 'BCA',
             'bankAccountNumber' => '1234 5678 9012',
-            'bankAccountHolder' => 'Mina Cikal',
+            'bankAccountHolder' => 'Suhadi',
             'banners' => self::defaultBanners(),
         ];
     }
@@ -86,6 +87,7 @@ class JsonStateRepository
     {
         return [
             'name' => 'Mina Cikal',
+            'ownerName' => 'Suhadi',
             'address' => 'Desa Nanggela, Dusun Pahing, Blok, Jl. Cireja Belakang SDN 2, RT.014/RW.003, Nanggela, Kec. Cidahu, Kabupaten Kuningan, Jawa Barat 45595',
             'latitude' => -6.9812,
             'longitude' => 108.6410,
@@ -96,7 +98,7 @@ class JsonStateRepository
             'regencyDeliveryFees' => self::defaultDeliveryFees(),
             'bankName' => 'BCA',
             'bankAccountNumber' => '1234 5678 9012',
-            'bankAccountHolder' => 'Mina Cikal',
+            'bankAccountHolder' => 'Suhadi',
             'banners' => self::defaultBanners(),
         ];
     }
@@ -107,7 +109,7 @@ class JsonStateRepository
             self::$defaultAdminTemplate = [
                 'id' => 'admin-1',
                 'code' => 'admin-1',
-                'name' => 'Admin Mina Cikal',
+                'name' => 'Suhadi',
                 'email' => 'admin@minacikal.demo',
                 'phone' => '6281234567890',
                 'passwordHash' => Hash::make('admin123'),

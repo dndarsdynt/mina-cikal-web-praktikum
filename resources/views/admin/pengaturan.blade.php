@@ -176,8 +176,8 @@
         <input
           id="bankAccountHolder"
           name="bankAccountHolder"
-          placeholder="Contoh: Mina Cikal"
-          value="{{ !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Mina Cikal' }}"
+          placeholder="Contoh: Suhadi"
+          value="{{ !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Suhadi' }}"
         />
         <span class="error" data-err="bankAccountHolder" role="alert"></span>
       </div>

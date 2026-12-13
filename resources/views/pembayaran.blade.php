@@ -8,7 +8,7 @@
     $isCancelled = ($order['orderStatus'] ?? '') === 'cancelled';
     $bankName = !empty($settings['bankName']) ? $settings['bankName'] : 'Bank Central Asia (BCA)';
     $bankAcc = !empty($settings['bankAccountNumber']) ? $settings['bankAccountNumber'] : '1234 5678 9012';
-    $bankHolder = !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Mina Cikal';
+    $bankHolder = !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Suhadi';
   @endphp
 
   <main class="page-shell">
