@@ -38,17 +38,18 @@ class OrderController extends Controller
         usort($orders, fn (array $a, array $b) => strcmp((string) ($b['createdAt'] ?? ''), (string) ($a['createdAt'] ?? '')));
 
         $needsActionFn = function (array $o): bool {
+            $waitingPaymentVerify = ($o['paymentStatus'] ?? '') === 'awaiting_verification';
             $readyToConfirm = ($o['orderStatus'] ?? '') === 'awaiting_confirmation'
                 && ($o['paymentStatus'] ?? '') === 'paid'
                 && !$this->orderService->proposalPending($o);
-            return $readyToConfirm || !empty($o['needsFollowUp']);
+            return $waitingPaymentVerify || $readyToConfirm || !empty($o['needsFollowUp']);
         };
 
         $groupCounts = [
             'semua' => count($orders),
             'tindakan' => count(array_filter($orders, $needsActionFn)),
             'berjalan' => count(array_filter($orders, fn (array $o) => in_array($o['orderStatus'] ?? '', ['confirmed', 'preparing', 'on_the_way', 'arrived', 'ready_for_pickup'], true))),
-            'belum' => count(array_filter($orders, fn (array $o) => ($o['orderStatus'] ?? '') === 'awaiting_confirmation' && ($o['paymentStatus'] ?? '') === 'pending')),
+            'belum' => count(array_filter($orders, fn (array $o) => ($o['orderStatus'] ?? '') === 'awaiting_confirmation' && in_array($o['paymentStatus'] ?? '', ['pending', 'awaiting_verification', 'rejected'], true))),
             'selesai' => count(array_filter($orders, fn (array $o) => ($o['orderStatus'] ?? '') === 'completed')),
             'batal' => count(array_filter($orders, fn (array $o) => ($o['orderStatus'] ?? '') === 'cancelled')),
         ];
@@ -123,6 +124,27 @@ class OrderController extends Controller
         }
 
         $result = $this->orderService->adminConfirm($orderCode, $opts);
+        if (!$result['ok']) {
+            return response()->json($result, 422);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function verifyPayment(string $orderCode): JsonResponse
+    {
+        $result = $this->orderService->adminVerifyPayment($orderCode);
+        if (!$result['ok']) {
+            return response()->json($result, 422);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function rejectPayment(Request $request, string $orderCode): JsonResponse
+    {
+        $reason = (string) $request->input('reason', '');
+        $result = $this->orderService->adminRejectPayment($orderCode, $reason);
         if (!$result['ok']) {
             return response()->json($result, 422);
         }

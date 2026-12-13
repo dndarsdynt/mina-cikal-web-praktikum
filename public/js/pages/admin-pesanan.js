@@ -90,6 +90,33 @@
       $detailMsg.text(msg || 'Terjadi kesalahan.').prop('hidden', false);
     }
 
+    $('#btn-verify-pay').on('click', function () {
+      $.post(detail.routes.verifyPayment)
+        .done(function (res) {
+          if (res && res.ok) globalWindow.location.reload();
+        })
+        .fail(function (xhr) {
+          const data = xhr.responseJSON || {};
+          showDetailError(data.reason || data.error);
+        });
+    });
+
+    $('#btn-reject-pay').on('click', function () {
+      const reasonText = globalWindow.prompt(
+        'Masukkan alasan penolakan bukti transfer:',
+        'Bukti transfer tidak jelas atau nominal tidak sesuai.'
+      );
+      if (reasonText === null) return;
+      $.post(detail.routes.rejectPayment, { reason: reasonText })
+        .done(function (res) {
+          if (res && res.ok) globalWindow.location.reload();
+        })
+        .fail(function (xhr) {
+          const data = xhr.responseJSON || {};
+          showDetailError(data.reason || data.error);
+        });
+    });
+
     $('#confirm').on('click', function () {
       const payload = {};
       if ($('#cd').length && $('#ct').length) {

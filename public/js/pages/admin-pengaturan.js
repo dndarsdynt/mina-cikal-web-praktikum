@@ -116,9 +116,59 @@
         });
     });
 
-    // Bank form
+    // Bank form & bank list
     const $bankForm = $('#bank-form');
+    const $bankList = $('#bank-list');
     const $bankMsg = $('#bank-msg');
+
+    function renderBankList(accounts) {
+      if (!$bankList.length || !Array.isArray(accounts)) return;
+      const html = accounts
+        .map(function (b) {
+          const actionHtml =
+            accounts.length > 1
+              ? '<button type="button" class="btn btn--outline btn--sm" data-del-bank="' +
+                globalWindow.MinaCikal.format.esc(b.id) +
+                '">Hapus</button>'
+              : '<span class="badge badge--neutral">Utama</span>';
+          return (
+            '<div class="bank-list-item">' +
+            '<div>' +
+            '<strong>' +
+            globalWindow.MinaCikal.format.esc(b.bankName) +
+            '</strong> · <code>' +
+            globalWindow.MinaCikal.format.esc(b.bankAccountNumber) +
+            '</code>' +
+            '<span class="muted small" style="display:block;">a.n. ' +
+            globalWindow.MinaCikal.format.esc(b.bankAccountHolder || 'Suhadi') +
+            '</span>' +
+            '</div>' +
+            actionHtml +
+            '</div>'
+          );
+        })
+        .join('');
+      $bankList.html(html);
+    }
+
+    $bankList.on('click', '[data-del-bank]', function () {
+      const id = $(this).attr('data-del-bank');
+      $.ajax({
+        url: routes.bankDeleteBase + '/' + encodeURIComponent(id),
+        type: 'DELETE'
+      })
+        .done(function (res) {
+          if (res && res.ok) {
+            renderBankList(res.bankAccounts);
+            showStatusMessage($bankMsg, res.message, true);
+          }
+        })
+        .fail(function (xhr) {
+          const resp = xhr.responseJSON || {};
+          showStatusMessage($bankMsg, resp.message || 'Gagal menghapus rekening.', false);
+        });
+    });
+
     $bankForm.on('submit', function (e) {
       e.preventDefault();
       $bankForm.find('[data-err]').text('');
@@ -129,7 +179,12 @@
         bankAccountHolder: String($('#bankAccountHolder').val() || '').trim()
       })
         .done(function (res) {
-          if (res && res.ok) showStatusMessage($bankMsg, res.message, true);
+          if (res && res.ok) {
+            $('#bankName').val('');
+            $('#bankAccountNumber').val('');
+            if (res.bankAccounts) renderBankList(res.bankAccounts);
+            showStatusMessage($bankMsg, res.message, true);
+          }
         })
         .fail(function (xhr) {
           const resp = xhr.responseJSON || {};

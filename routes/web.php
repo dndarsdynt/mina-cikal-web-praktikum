@@ -44,6 +44,7 @@ Route::middleware('mc.auth')->group(function () {
 
     Route::get('/pembayaran/{orderCode}', [PaymentController::class, 'show'])->name('pembayaran.show');
     Route::post('/pembayaran/{orderCode}/simulasi', [PaymentController::class, 'simulate'])->name('pembayaran.simulate');
+    Route::post('/pembayaran/{orderCode}/upload-bukti', [PaymentController::class, 'uploadProof'])->name('pembayaran.upload');
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('pesanan');
     Route::get('/pesanan/{orderCode}', [OrderController::class, 'show'])->name('pesanan.show');
@@ -73,6 +74,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('pesanan');
     Route::get('/pesanan/{orderCode}', [AdminOrderController::class, 'show'])->name('pesanan.show');
     Route::post('/pesanan/{orderCode}/konfirmasi', [AdminOrderController::class, 'confirm'])->name('pesanan.confirm');
+    Route::post('/pesanan/{orderCode}/verifikasi-pembayaran', [AdminOrderController::class, 'verifyPayment'])->name('pesanan.verify_payment');
+    Route::post('/pesanan/{orderCode}/tolak-pembayaran', [AdminOrderController::class, 'rejectPayment'])->name('pesanan.reject_payment');
     Route::post('/pesanan/{orderCode}/lanjut', [AdminOrderController::class, 'advance'])->name('pesanan.advance');
     Route::post('/pesanan/{orderCode}/usulkan-jadwal', [AdminOrderController::class, 'proposeReschedule'])->name('pesanan.propose');
     Route::post('/pesanan/{orderCode}/catatan', [AdminOrderController::class, 'recordFollowUp'])->name('pesanan.followup');
@@ -93,6 +96,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/pengaturan/geocode', [AdminSettingController::class, 'geocode'])->name('pengaturan.geocode');
     Route::post('/pengaturan/tarif', [AdminSettingController::class, 'updateRegencyFees'])->name('pengaturan.tarif');
     Route::post('/pengaturan/bank', [AdminSettingController::class, 'updateBank'])->name('pengaturan.bank');
+    Route::delete('/pengaturan/bank/{bankId}', [AdminSettingController::class, 'deleteBank'])->name('pengaturan.bank.delete');
     Route::post('/pengaturan/preset-demo', [AdminSettingController::class, 'loadPreset'])->name('pengaturan.preset');
     Route::post('/pengaturan/reset-data', [AdminSettingController::class, 'resetData'])->name('pengaturan.reset');
 });

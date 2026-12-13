@@ -20,6 +20,8 @@ class OrderService
 
     public const PAY_LABEL = [
         'pending' => 'Menunggu Pembayaran',
+        'awaiting_verification' => 'Menunggu Verifikasi',
+        'rejected' => 'Bukti Ditolak',
         'paid' => 'Berhasil',
         'expired' => 'Kedaluwarsa',
     ];
@@ -33,7 +35,9 @@ class OrderService
         'ready_for_pickup' => 'Siap Diambil',
         'completed' => 'Selesai',
         'cancelled' => 'Dibatalkan',
-        'paid' => 'Pembayaran berhasil',
+        'payment_proof_uploaded' => 'Bukti transfer diunggah pembeli',
+        'payment_rejected' => 'Bukti transfer ditolak admin',
+        'paid' => 'Pembayaran diverifikasi',
         'reschedule_proposed' => 'Usulan jadwal baru dari admin',
         'reschedule_accepted' => 'Jadwal baru disetujui pembeli',
         'reschedule_rejected' => 'Jadwal baru ditolak pembeli',
@@ -134,7 +138,7 @@ class OrderService
         if ($paymentStatus === 'paid') {
             return 'badge--ok';
         }
-        if ($paymentStatus === 'expired') {
+        if ($paymentStatus === 'expired' || $paymentStatus === 'rejected') {
             return 'badge--out';
         }
         return 'badge--warn';
@@ -420,6 +424,113 @@ class OrderService
             $order['paymentStatus'] = 'paid';
             $order['paidAt'] = $now->toIso8601String();
             $this->appendHistory($order, 'paid', $now);
+
+            return ['ok' => true, 'order' => $order];
+        });
+    }
+
+    public function uploadPaymentProof(string|array $orderOrCode, array $proofData, ?Carbon $now = null): array
+    {
+        $now = $now ?? now();
+        $code = is_array($orderOrCode) ? ($orderOrCode['orderCode'] ?? $orderOrCode['id']) : $orderOrCode;
+
+        return $this->repo->transaction(function (array &$state) use ($code, $proofData, $now): array {
+            $this->sweepInState($state, $now);
+
+            $idx = $this->findOrderIndex($state['orders'], $code);
+            if ($idx === null) {
+                return $this->fail('Pesanan tidak ditemukan.');
+            }
+
+            $order = &$state['orders'][$idx];
+            if (($order['orderStatus'] ?? '') === 'cancelled') {
+                return $this->fail('Pesanan sudah dibatalkan, jadi tidak bisa mengunggah bukti transfer.');
+            }
+            if (($order['paymentStatus'] ?? '') === 'paid') {
+                return $this->fail('Pembayaran pesanan ini sudah diverifikasi.');
+            }
+            if (empty($proofData['url'])) {
+                return $this->fail('Pilih foto bukti transfer terlebih dahulu.');
+            }
+            if (empty($proofData['bankName']) || empty($proofData['bankAccountNumber'])) {
+                return $this->fail('Pilih bank tujuan transfer terlebih dahulu.');
+            }
+
+            $order['selectedBank'] = [
+                'id' => (string) ($proofData['bankId'] ?? ''),
+                'bankName' => (string) $proofData['bankName'],
+                'bankAccountNumber' => (string) $proofData['bankAccountNumber'],
+                'bankAccountHolder' => (string) ($proofData['bankAccountHolder'] ?? 'Suhadi'),
+            ];
+            $order['paymentProof'] = [
+                'url' => (string) $proofData['url'],
+                'fileName' => (string) ($proofData['fileName'] ?? 'bukti-transfer.jpg'),
+                'uploadedAt' => $now->toIso8601String(),
+            ];
+            $order['paymentRejectionReason'] = null;
+            $order['paymentStatus'] = 'awaiting_verification';
+            $this->appendHistory($order, 'payment_proof_uploaded', $now);
+
+            return ['ok' => true, 'order' => $order];
+        });
+    }
+
+    public function adminVerifyPayment(string|array $orderOrCode, ?Carbon $now = null): array
+    {
+        $now = $now ?? now();
+        $code = is_array($orderOrCode) ? ($orderOrCode['orderCode'] ?? $orderOrCode['id']) : $orderOrCode;
+
+        return $this->repo->transaction(function (array &$state) use ($code, $now): array {
+            $idx = $this->findOrderIndex($state['orders'], $code);
+            if ($idx === null) {
+                return $this->fail('Pesanan tidak ditemukan.');
+            }
+
+            $order = &$state['orders'][$idx];
+            if (($order['orderStatus'] ?? '') === 'cancelled') {
+                return $this->fail('Pesanan yang sudah dibatalkan tidak bisa diverifikasi.');
+            }
+            if (($order['paymentStatus'] ?? '') === 'paid') {
+                return $this->fail('Pembayaran pesanan ini sudah diverifikasi.');
+            }
+
+            $order['paymentStatus'] = 'paid';
+            $order['paidAt'] = $now->toIso8601String();
+            $order['paymentVerifiedAt'] = $now->toIso8601String();
+            $order['paymentRejectionReason'] = null;
+            $this->appendHistory($order, 'paid', $now);
+
+            return ['ok' => true, 'order' => $order];
+        });
+    }
+
+    public function adminRejectPayment(string|array $orderOrCode, string $reason, ?Carbon $now = null): array
+    {
+        $now = $now ?? now();
+        $code = is_array($orderOrCode) ? ($orderOrCode['orderCode'] ?? $orderOrCode['id']) : $orderOrCode;
+
+        return $this->repo->transaction(function (array &$state) use ($code, $reason, $now): array {
+            $idx = $this->findOrderIndex($state['orders'], $code);
+            if ($idx === null) {
+                return $this->fail('Pesanan tidak ditemukan.');
+            }
+
+            $order = &$state['orders'][$idx];
+            if (($order['orderStatus'] ?? '') === 'cancelled') {
+                return $this->fail('Pesanan sudah dibatalkan.');
+            }
+            if (($order['paymentStatus'] ?? '') === 'paid') {
+                return $this->fail('Pembayaran yang sudah terverifikasi tidak bisa ditolak.');
+            }
+
+            $cleanReason = trim($reason);
+            if ($cleanReason === '') {
+                return $this->fail('Isi alasan penolakan bukti transfer.');
+            }
+
+            $order['paymentStatus'] = 'rejected';
+            $order['paymentRejectionReason'] = $cleanReason;
+            $this->appendHistory($order, 'payment_rejected', $now);
 
             return ['ok' => true, 'order' => $order];
         });

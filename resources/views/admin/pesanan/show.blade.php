@@ -119,6 +119,38 @@
               <p id="detail-address-regency" class="muted small">Wilayah: {{ $regencyName }} · Ongkir: {{ format_rupiah($order['shippingFee'] ?? 0) }}</p>
             </div>
           @endif
+
+          @php
+            $selectedBank = $order['selectedBank'] ?? null;
+            $paymentProof = $order['paymentProof'] ?? null;
+            $proofSrc = $paymentProof['url'] ?? ($paymentProof['imageDataUrl'] ?? '');
+          @endphp
+          @if (!empty($selectedBank['bankName']) || !empty($proofSrc) || !empty($order['paymentRejectionReason']))
+            <div id="detail-payment-proof-section" class="admin-block-divider">
+              <h3 class="admin-block-title">Bukti Transfer &amp; Verifikasi Pembayaran</h3>
+              <p id="detail-bank-selected" class="muted small">
+                @if (!empty($selectedBank['bankName']))
+                  Bank tujuan: {{ $selectedBank['bankName'] }} ({{ $selectedBank['bankAccountNumber'] ?? '' }}) a.n. {{ $selectedBank['bankAccountHolder'] ?? 'Suhadi' }}
+                @else
+                  Bank tujuan belum dipilih.
+                @endif
+              </p>
+              @if ($proofSrc)
+                <div id="detail-proof-img-wrap" class="pay-proof-preview-wrap">
+                  <a href="{{ $proofSrc }}" target="_blank" rel="noopener">
+                    <img src="{{ $proofSrc }}" alt="Bukti transfer pembeli" class="pay-proof-preview" />
+                  </a>
+                </div>
+              @endif
+              @if (!empty($order['paymentRejectionReason']))
+                <p class="notice notice--warn error-msg-pill">Ditolak: {{ $order['paymentRejectionReason'] }}</p>
+              @elseif ($payStatus === 'paid')
+                <p class="muted small">Pembayaran telah diverifikasi.</p>
+              @elseif ($payStatus === 'awaiting_verification')
+                <p class="muted small">Menunggu verifikasi admin.</p>
+              @endif
+            </div>
+          @endif
         </section>
 
         <section class="card card--padded stack">
@@ -164,8 +196,12 @@
             @php $hasAnyAction = false; @endphp
             @if ($ordStatus === 'awaiting_confirmation')
               @php $hasAnyAction = true; @endphp
-              @if (!$isPaid)
-                <p class="notice notice--warn">Pesanan belum dibayar. Pesanan baru dapat dikonfirmasi setelah pembeli menyelesaikan pembayaran.</p>
+              @if ($payStatus === 'awaiting_verification')
+                <p class="notice notice--warn">Pembeli telah mengunggah bukti transfer. Periksa bukti lalu verifikasi atau tolak.</p>
+                <button type="button" class="btn btn--primary btn--full" id="btn-verify-pay">Verifikasi Pembayaran (Terima)</button>
+                <button type="button" class="btn btn--danger btn--full" id="btn-reject-pay">Tolak Bukti Transfer</button>
+              @elseif (!$isPaid)
+                <p class="notice notice--warn">Pesanan belum dibayar. Pesanan baru dapat dikonfirmasi setelah pembeli mengunggah bukti transfer dan diverifikasi.</p>
               @elseif ($hasPendingProposal)
                 <p class="notice notice--warn">Menunggu jawaban pembeli terkait tawaran perubahan jadwal.</p>
               @else
@@ -265,6 +301,8 @@
       orderCode: {{ \Illuminate\Support\Js::from($order['orderCode']) }},
       routes: {
         confirm: {{ \Illuminate\Support\Js::from(route('admin.pesanan.confirm', $order['orderCode'])) }},
+        verifyPayment: {{ \Illuminate\Support\Js::from(route('admin.pesanan.verify_payment', $order['orderCode'])) }},
+        rejectPayment: {{ \Illuminate\Support\Js::from(route('admin.pesanan.reject_payment', $order['orderCode'])) }},
         advance: {{ \Illuminate\Support\Js::from(route('admin.pesanan.advance', $order['orderCode'])) }},
         propose: {{ \Illuminate\Support\Js::from(route('admin.pesanan.propose', $order['orderCode'])) }},
         followup: {{ \Illuminate\Support\Js::from(route('admin.pesanan.followup', $order['orderCode'])) }},

@@ -54,6 +54,24 @@ class JsonStateRepository
         ];
     }
 
+    public static function defaultBankAccounts(): array
+    {
+        return [
+            [
+                'id' => 'bank-1',
+                'bankName' => 'BCA',
+                'bankAccountNumber' => '1234 5678 9012',
+                'bankAccountHolder' => 'Suhadi',
+            ],
+            [
+                'id' => 'bank-2',
+                'bankName' => 'BRI',
+                'bankAccountNumber' => '0099 0100 1234 567',
+                'bankAccountHolder' => 'Suhadi',
+            ],
+        ];
+    }
+
     public static function defaultShippingZones(): array
     {
         return [
@@ -79,6 +97,7 @@ class JsonStateRepository
             'bankName' => 'BCA',
             'bankAccountNumber' => '1234 5678 9012',
             'bankAccountHolder' => 'Suhadi',
+            'bankAccounts' => self::defaultBankAccounts(),
             'banners' => self::defaultBanners(),
         ];
     }
@@ -99,6 +118,7 @@ class JsonStateRepository
             'bankName' => 'BCA',
             'bankAccountNumber' => '1234 5678 9012',
             'bankAccountHolder' => 'Suhadi',
+            'bankAccounts' => self::defaultBankAccounts(),
             'banners' => self::defaultBanners(),
         ];
     }

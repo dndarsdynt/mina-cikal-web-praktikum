@@ -174,15 +174,63 @@ class SettingController extends Controller
             ], 422);
         }
 
-        $this->repo->transaction(function (array &$state) use ($bankName, $bankAccountNumber, $bankAccountHolder): void {
+        $newBank = [
+            'id' => 'bank-' . (int) round(microtime(true) * 1000),
+            'bankName' => $bankName,
+            'bankAccountNumber' => $bankAccountNumber,
+            'bankAccountHolder' => $bankAccountHolder,
+        ];
+
+        $updatedAccounts = [];
+        $this->repo->transaction(function (array &$state) use ($bankName, $bankAccountNumber, $bankAccountHolder, $newBank, &$updatedAccounts): void {
+            $accounts = $state['settings']['bankAccounts'] ?? JsonStateRepository::defaultBankAccounts();
+            $accounts[] = $newBank;
+            $state['settings']['bankAccounts'] = array_values($accounts);
             $state['settings']['bankName'] = $bankName;
             $state['settings']['bankAccountNumber'] = $bankAccountNumber;
             $state['settings']['bankAccountHolder'] = $bankAccountHolder;
+            $updatedAccounts = $state['settings']['bankAccounts'];
         });
 
         return response()->json([
             'ok' => true,
-            'message' => 'Pengaturan rekening bank berhasil disimpan.',
+            'message' => 'Rekening bank baru berhasil ditambahkan.',
+            'bankAccounts' => $updatedAccounts,
+        ]);
+    }
+
+    public function deleteBank(string $bankId): JsonResponse
+    {
+        $errorMsg = null;
+        $updatedAccounts = [];
+
+        $this->repo->transaction(function (array &$state) use ($bankId, &$errorMsg, &$updatedAccounts): void {
+            $accounts = $state['settings']['bankAccounts'] ?? JsonStateRepository::defaultBankAccounts();
+            if (count($accounts) <= 1) {
+                $errorMsg = 'Minimal harus tersedia 1 rekening bank.';
+                return;
+            }
+            $filtered = array_values(array_filter($accounts, fn (array $b) => ($b['id'] ?? '') !== $bankId));
+            if (empty($filtered)) {
+                $errorMsg = 'Minimal harus tersedia 1 rekening bank.';
+                return;
+            }
+            $state['settings']['bankAccounts'] = $filtered;
+            $first = $filtered[0];
+            $state['settings']['bankName'] = $first['bankName'];
+            $state['settings']['bankAccountNumber'] = $first['bankAccountNumber'];
+            $state['settings']['bankAccountHolder'] = $first['bankAccountHolder'];
+            $updatedAccounts = $filtered;
+        });
+
+        if ($errorMsg !== null) {
+            return response()->json(['ok' => false, 'message' => $errorMsg], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Rekening bank berhasil dihapus.',
+            'bankAccounts' => $updatedAccounts,
         ]);
     }
 

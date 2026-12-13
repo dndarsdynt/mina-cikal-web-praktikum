@@ -149,46 +149,67 @@
     </form>
   </section>
 
-  <form id="bank-form" class="card card--padded stack" novalidate>
+  <section class="card card--padded stack">
     <h2 class="admin-subsection-title">Rekening Pembayaran Bank</h2>
     <p class="muted small">
-      Atur informasi rekening bank tujuan transfer yang ditampilkan kepada pembeli pada
-      halaman pembayaran demo.
+      Tambahkan dan kelola daftar rekening bank tujuan transfer. Pembeli dapat memilih salah satu
+      bank di bawah ini dan mengunggah bukti transfer pada halaman pembayaran.
     </p>
-    <div class="form-grid">
-      <div class="field">
-        <label for="bankName">Nama Bank</label>
-        <input id="bankName" name="bankName" placeholder="Contoh: BCA, BRI, Mandiri, BNI" value="{{ !empty($settings['bankName']) ? $settings['bankName'] : 'BCA' }}" />
-        <span class="error" data-err="bankName" role="alert"></span>
-      </div>
-      <div class="field">
-        <label for="bankAccountNumber">Nomor Rekening</label>
-        <input
-          id="bankAccountNumber"
-          name="bankAccountNumber"
-          placeholder="Contoh: 1234 5678 9012"
-          value="{{ !empty($settings['bankAccountNumber']) ? $settings['bankAccountNumber'] : '1234 5678 9012' }}"
-        />
-        <span class="error" data-err="bankAccountNumber" role="alert"></span>
-      </div>
-      <div class="field">
-        <label for="bankAccountHolder">Atas Nama (Pemilik Rekening)</label>
-        <input
-          id="bankAccountHolder"
-          name="bankAccountHolder"
-          placeholder="Contoh: Suhadi"
-          value="{{ !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Suhadi' }}"
-        />
-        <span class="error" data-err="bankAccountHolder" role="alert"></span>
-      </div>
+    @php
+      $bankAccounts = $settings['bankAccounts'] ?? \App\Repositories\JsonStateRepository::defaultBankAccounts();
+    @endphp
+    <div id="bank-list" class="stack stack--sm">
+      @foreach ($bankAccounts as $b)
+        <div class="bank-list-item">
+          <div>
+            <strong>{{ $b['bankName'] }}</strong> · <code>{{ $b['bankAccountNumber'] }}</code>
+            <span class="muted small" style="display:block;">a.n. {{ $b['bankAccountHolder'] ?? 'Suhadi' }}</span>
+          </div>
+          @if (count($bankAccounts) > 1)
+            <button type="button" class="btn btn--outline btn--sm" data-del-bank="{{ $b['id'] }}">Hapus</button>
+          @else
+            <span class="badge badge--neutral">Utama</span>
+          @endif
+        </div>
+      @endforeach
     </div>
-    <div>
-      <button class="btn btn--primary" id="btn-save-bank" type="submit">
-        Simpan Rekening Bank
-      </button>
-    </div>
-    <p id="bank-msg" role="status" class="status-msg"></p>
-  </form>
+
+    <form id="bank-form" class="stack" novalidate style="border-top: 1px solid var(--border); padding-top: 16px;">
+      <h3 class="admin-block-title">Tambah Rekening Bank Baru</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="bankName">Nama Bank</label>
+          <input id="bankName" name="bankName" placeholder="Contoh: BCA, BRI, Mandiri, BNI" />
+          <span class="error" data-err="bankName" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="bankAccountNumber">Nomor Rekening</label>
+          <input
+            id="bankAccountNumber"
+            name="bankAccountNumber"
+            placeholder="Contoh: 1234 5678 9012"
+          />
+          <span class="error" data-err="bankAccountNumber" role="alert"></span>
+        </div>
+        <div class="field">
+          <label for="bankAccountHolder">Atas Nama (Pemilik Rekening)</label>
+          <input
+            id="bankAccountHolder"
+            name="bankAccountHolder"
+            placeholder="Contoh: Suhadi"
+            value="{{ !empty($settings['bankAccountHolder']) ? $settings['bankAccountHolder'] : 'Suhadi' }}"
+          />
+          <span class="error" data-err="bankAccountHolder" role="alert"></span>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn--primary" id="btn-save-bank" type="submit">
+          + Tambah Rekening Bank
+        </button>
+      </div>
+      <p id="bank-msg" role="status" class="status-msg"></p>
+    </form>
+  </section>
 
   <section class="card card--padded stack">
     <h2 class="admin-subsection-title">Manajemen Data Prototype (Demo)</h2>
@@ -240,6 +261,7 @@
       geocode: {{ \Illuminate\Support\Js::from(route('admin.pengaturan.geocode')) }},
       fees: {{ \Illuminate\Support\Js::from(route('admin.pengaturan.tarif')) }},
       bank: {{ \Illuminate\Support\Js::from(route('admin.pengaturan.bank')) }},
+      bankDeleteBase: {{ \Illuminate\Support\Js::from(url('/admin/pengaturan/bank')) }},
       preset: {{ \Illuminate\Support\Js::from(route('admin.pengaturan.preset')) }},
       reset: {{ \Illuminate\Support\Js::from(route('admin.pengaturan.reset')) }}
     };
