@@ -13,8 +13,13 @@
     $statusLabel = $isDone
         ? 'Selesai'
         : ($isCancelled ? 'Dibatalkan' : ($orderService::ORDER_LABEL[$orderStatus] ?? 'Dikonfirmasi'));
-    $payBadgeClass = $paymentStatus === 'paid' ? 'badge--ok' : 'badge--warn';
-    $payLabel = $paymentStatus === 'paid' ? 'Sudah Dibayar' : 'Belum Dibayar';
+    $payBadgeClass = $orderService->getPaymentBadgeClass($paymentStatus);
+    $payLabel = match ($paymentStatus) {
+        'paid' => 'Sudah Dibayar',
+        'awaiting_verification' => 'Menunggu Verifikasi Admin',
+        'rejected' => 'Bukti Ditolak',
+        default => 'Belum Dibayar',
+    };
 
     $addressText = $isDelivery
         ? (format_address($order['deliveryAddress'] ?? null) ?: 'Alamat tujuan pengantaran')
@@ -190,10 +195,10 @@
                     <span class="text-primary-strong">{{ format_rupiah($order['total']) }}</span>
                   </div>
                 </div>
-                @if ($paymentStatus === 'pending' && !$isCancelled)
+                @if (in_array($paymentStatus, ['pending', 'rejected', 'awaiting_verification'], true) && !$isCancelled)
                   <div class="order-pay-action">
                     <a class="btn btn--primary btn--full" href="{{ route('pembayaran.show', $order['orderCode']) }}">
-                      Bayar Sekarang
+                      {{ $paymentStatus === 'rejected' ? 'Unggah Ulang Bukti Transfer' : ($paymentStatus === 'awaiting_verification' ? 'Lihat / Perbarui Bukti Transfer' : 'Bayar Sekarang') }}
                     </a>
                   </div>
                 @endif

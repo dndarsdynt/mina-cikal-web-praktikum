@@ -35,11 +35,15 @@
                   ? 'Selesai'
                   : ($orderStatus === 'cancelled' ? 'Dibatalkan' : ($orderService::ORDER_LABEL[$orderStatus] ?? 'Dikonfirmasi'));
               $payBadgeClass = $orderService->getPaymentBadgeClass($paymentStatus);
-              $payLabel = $paymentStatus === 'paid'
-                  ? 'Berhasil'
-                  : ($paymentStatus === 'expired' ? 'Kedaluwarsa' : 'Menunggu');
+              $payLabel = match ($paymentStatus) {
+                  'paid' => 'Berhasil',
+                  'awaiting_verification' => 'Menunggu Verifikasi',
+                  'rejected' => 'Bukti Ditolak',
+                  'expired' => 'Kedaluwarsa',
+                  default => 'Menunggu',
+              };
 
-              $isUnpaid = $paymentStatus === 'pending' && $orderStatus !== 'cancelled';
+              $isUnpaid = in_array($paymentStatus, ['pending', 'awaiting_verification', 'rejected'], true) && $orderStatus !== 'cancelled';
               $isProcessing = $paymentStatus === 'paid' && !in_array($orderStatus, ['completed', 'cancelled'], true);
               $isDone = $orderStatus === 'completed';
               $isCancelled = $orderStatus === 'cancelled' || $paymentStatus === 'expired';
