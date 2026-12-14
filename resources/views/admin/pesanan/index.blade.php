@@ -61,9 +61,9 @@
               $payBadgeClass = $orderService->getPaymentBadgeClass($payStatus);
               $totalFish = array_sum(array_map(fn ($it) => (int) ($it['quantity'] ?? 0), $order['items'] ?? []));
               $methodText = ($order['deliveryMethod'] ?? '') === 'delivery' ? 'Diantar Kurir' : 'Ambil di Kolam';
-              $needsAct = ($ordStatus === 'awaiting_confirmation' && $payStatus === 'paid' && !$orderService->proposalPending($order)) || !empty($order['needsFollowUp']);
+              $needsAct = $payStatus === 'awaiting_verification' || ($ordStatus === 'awaiting_confirmation' && $payStatus === 'paid' && !$orderService->proposalPending($order)) || !empty($order['needsFollowUp']);
               $isBerjalan = in_array($ordStatus, ['confirmed', 'preparing', 'on_the_way', 'arrived', 'ready_for_pickup'], true);
-              $isBelum = $ordStatus === 'awaiting_confirmation' && $payStatus === 'pending';
+              $isBelum = $ordStatus === 'awaiting_confirmation' && in_array($payStatus, ['pending', 'awaiting_verification', 'rejected'], true);
               $isSelesai = $ordStatus === 'completed';
               $isBatal = $ordStatus === 'cancelled';
             @endphp
