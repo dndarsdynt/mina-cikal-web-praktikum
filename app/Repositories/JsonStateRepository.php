@@ -367,6 +367,24 @@ class JsonStateRepository
         ];
     }
 
+    public static function buildDefaultState(?array $existingAdmin = null): array
+    {
+        $admin = $existingAdmin ?: self::defaultAdmin();
+
+        return [
+            'schemaVersion' => self::SCHEMA_VERSION,
+            'settings' => self::defaultDemoSettings(),
+            'shippingZones' => self::defaultShippingZones(),
+            'products' => self::bakCatalog(),
+            'users' => [$admin],
+            'carts' => [],
+            'favorites' => [],
+            'orders' => [],
+            'reviews' => [],
+            'geocodeCache' => [],
+        ];
+    }
+
     public static function buildDemoState(?array $existingAdmin = null): array
     {
         $admin = $existingAdmin ?: self::defaultAdmin();
@@ -477,7 +495,7 @@ class JsonStateRepository
 
         $fp = fopen($path, 'rb');
         if ($fp === false) {
-            return self::buildDemoState();
+            return self::buildDefaultState();
         }
 
         try {
@@ -517,7 +535,7 @@ class JsonStateRepository
 
             $state = (is_array($decoded) && isset($decoded['schemaVersion']))
                 ? $this->normalizeState($decoded)
-                : self::buildDemoState();
+                : self::buildDefaultState();
 
             $result = $callback($state);
 
